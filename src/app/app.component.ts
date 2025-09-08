@@ -1,13 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { StudyPlannerComponent } from './study-planner/study-planner.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  imports: [StudyPlannerComponent],
+  template: `<app-study-planner></app-study-planner>`
 })
-export class AppComponent {
-  title = 'event_scheduler';
-}
+export class AppComponent {}

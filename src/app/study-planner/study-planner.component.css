@@ -1,0 +1,118 @@
+.wrapper {
+  max-width: 1400px;
+  margin: 16px auto;
+  padding: 0 16px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.topbar {
+  margin-bottom: 16px;
+}
+.topbar h1 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.main-layout {
+  display: flex;
+  gap: 20px;
+}
+
+/* Left: calendar */
+.calendar-container {
+  flex: 3;
+}
+
+/* Right: side panel */
+.side-panel {
+  flex: 1;
+}
+
+/* Card look */
+.card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 18px;
+  color: #333;
+}
+
+/* To-do */
+.todo-input {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.todo-input input {
+  flex: 1;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+.todo-input button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #3f51b5;
+  color: white;
+  cursor: pointer;
+}
+.todo-input button:hover {
+  background: #2c3e9c;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+li span.done {
+  text-decoration: line-through;
+  color: #888;
+}
+li button.remove {
+  background: transparent;
+  border: none;
+  color: red;
+  cursor: pointer;
+}
+.quick-actions {
+  display: flex;
+  gap: 12px;   /* 👈 adds space between buttons */
+  flex-wrap: wrap;
+}
+
+.quick-actions button {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  font-weight: 500;
+  transition: transform 0.2s ease;
+}
+
+.quick-actions button:hover {
+  transform: scale(1.05);
+}
+
+/* Match event colors */
+.quick-actions button:nth-child(1) { background: #4caf50; }  /* Revision */
+.quick-actions button:nth-child(2) { background: #795548; }  /* SE&T */
+.quick-actions button:nth-child(3) { background: #009688; }  /* OS */
+
+.side-panel section {
+  margin-bottom: 20px;   /* 👈 space between Journal and To-Do */
+}
