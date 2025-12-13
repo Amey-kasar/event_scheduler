@@ -1,25 +1,34 @@
 <div class="wrapper">
   <header class="topbar">
-    <h1>Study Planner – 3rd Year & Exams</h1>
-    <div class="quick-actions">
-      <button class="btn" (click)="addQuickBlock('Revision – Past Papers', 2)">+ 2h Revision Block</button>
-      <button class="btn" (click)="addQuickBlock('SE&T – Practice Set', 1)">+ 1h SE&T</button>
-      <button class="btn" (click)="addQuickBlock('OS – Theory', 1)">+ 1h OS</button>
-    </div>
+    <h1>Study Planner </h1>
+
+    <!-- Motivational Quote Box (Right Side of Header) -->
   </header>
+    <div class="quote-box"> <div class="quote-text"> “{{ currentQuote }}” </div> <div class="quote-author">&nbsp;&nbsp;— {{ currentAuthor }}</div> </div>
+
+
+  <div class="custom-tabs">
+    <button [class.active]="activeView === 'calendar'" (click)="setView('calendar')">CALENDAR</button>
+    <button [class.active]="activeView === 'journal'" (click)="setView('journal')">JOURNAL</button>
+    <button [class.active]="activeView === 'todo'" (click)="setView('todo')">TO-DO</button>
+    <button [class.active]="activeView === 'progress'" (click)="setView('progress')">PROGRESS</button>
+  </div>
 
   <div class="main-layout">
+
+
     <!-- Calendar -->
-    <div class="calendar-container">
+    <div *ngIf="activeView === 'calendar'" class="calendar-container">
       <ejs-schedule
-        [height]="'750px'"
+        #scheduleObj
+        [height]="scheduleHeight"
         [selectedDate]="selectedDate"
         [currentView]="currentView"
         [timezone]="timezone"
         [eventSettings]="eventSettings"
-        [startHour]="'06:00'"
-        [endHour]="'23:00'"
-        [showQuickInfo]="true"
+        [startHour]="startHour"
+        [endHour]="endHour"
+        [showQuickInfo]="false"
         (actionBegin)="onActionBegin($event)"
         (popupOpen)="onPopupOpen($event)"
         (eventRendered)="onEventRendered($event)"
@@ -29,35 +38,203 @@
           <e-view option="Week"></e-view>
           <e-view option="WorkWeek"></e-view>
           <e-view option="Month"></e-view>
-          <e-view option="Agenda"></e-view>
           <e-view option="TimelineWeek"></e-view>
           <e-view option="TimelineMonth"></e-view>
         </e-views>
       </ejs-schedule>
     </div>
+    <ng-template #editorTemplate let-data>
+      <div class="custom-editor">
 
-    <aside class="side-panel">
-      <section class="journal card">
-        <h3>Daily Journal</h3>
-        <textarea [(ngModel)]="journalText" rows="6" placeholder="Write your thoughts, goals, or reflection..."></textarea>
-        <button class="btn save" (click)="saveJournal()">Save Entry</button>
-      </section>
-
-      <section class="todo card">
-        <h3>To-Do</h3>
-        <div class="todo-input">
-          <input [(ngModel)]="newTask" placeholder="New task..." />
-          <button (click)="addTask()">Add</button>
+        <div class="editor-column">
+          <label class="editor-label">Subject</label>
+          <input class="editor-input" type="text" [(ngModel)]="data.Subject" />
         </div>
-        <ul>
-          <li *ngFor="let task of tasks; let i = index">
-            <input type="checkbox" [(ngModel)]="task.done" (change)="saveTasks()" />
-            <span [class.done]="task.done">{{ task.text }}</span>
-            <button class="remove" (click)="removeTask(i)">✕</button>
+
+        <div class="editor-row">
+          <div class="editor-column">
+            <label class="editor-label">Start Time</label>
+            <input class="editor-input"
+                   type="datetime-local"
+                   [(ngModel)]="data.StartTime" />
+          </div>
+
+          <div class="editor-column">
+            <label class="editor-label">End Time</label>
+            <input class="editor-input"
+                   type="datetime-local"
+                   [(ngModel)]="data.EndTime" />
+          </div>
+        </div>
+
+        <div class="editor-column">
+          <label class="editor-label">Description</label>
+          <textarea class="editor-textarea"
+                    [(ngModel)]="data.Description"></textarea>
+        </div>
+
+        <label class="editor-checkbox-row">
+          <input type="checkbox" [(ngModel)]="data.Completed" />
+          Mark as Completed
+        </label>
+
+      </div>
+    </ng-template>
+
+
+    <!-- Journal -->
+    <div *ngIf="activeView === 'journal'" class="alt-container sync-card journal-card">
+      <div class="card-header"><h2>Daily Journal</h2></div>
+      <div class="card-body journal-body">
+        <div class="journal-toolbar">
+          <div class="journal-meta">
+            <label class="meta-item">
+              <span class="meta-label">Date</span>
+              <input type="date" (change)="onDateChange($event)" />
+            </label>
+            <div class="meta-item tags">
+              <span class="meta-label">Tags</span>
+              <div class="tag-list">
+                <button class="tag" (click)="appendTag('Reflection')">Reflection</button>
+                <button class="tag" (click)="appendTag('Goals')">Goals</button>
+                <button class="tag" (click)="appendTag('Notes')">Notes</button>
+              </div>
+            </div>
+          </div>
+          <div class="journal-actions">
+            <button class="btn ghost" (click)="clearJournal()">Clear</button>
+            <button class="btn primary" (click)="saveJournal()">Save</button>
+          </div>
+        </div>
+
+        <textarea class="journal-textarea" [(ngModel)]="journalText" rows="12"
+          placeholder="Write today’s thoughts, goals, or reflections..."></textarea>
+
+        <div class="journal-footer">
+          <div class="word-count">{{ (journalText || '').length }} characters</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- To-Do -->
+    <div *ngIf="activeView === 'todo'" class="alt-container sync-card todo-card">
+      <div class="card-header"><h2>To-Do</h2></div>
+      <div class="card-body">
+        <form class="todo-input" (submit)="$event.preventDefault(); addTask()">
+          <input class="todo-input-field" [(ngModel)]="newTask" name="newTask"
+                 placeholder="What do you need to do? (press Enter or click Add)" aria-label="New task" />
+          <button class="btn primary" (click)="addTask()">Add</button>
+        </form>
+
+        <ul class="todo-list">
+          <li *ngFor="let task of tasks; let i = index" class="todo-item">
+            <label class="task-row">
+              <input class="chk" type="checkbox" [(ngModel)]="task.done" (change)="saveTasks()" />
+              <span [class.done]="task.done" class="task-text">{{ task.text }}</span>
+            </label>
+            <div class="task-actions">
+              <button class="btn ghost" (click)="removeTask(i)">✕</button>
+            </div>
           </li>
         </ul>
-      </section>
-    </aside>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div *ngIf="activeView === 'progress'" class="progress-container sync-card">
+      <div class="card-header"><h2>Progress Dashboard</h2></div>
+      <div class="card-body">
+        <div class="progress-row">
+          <div class="daily-box">
+            <ejs-circulargauge [width]="'260px'" [height]="'260px'">
+              <e-axes>
+                <e-axis [minimum]="0" [maximum]="100" [radius]="'70%'">
+                  <e-pointers><e-pointer [value]="dailyProgress"></e-pointer></e-pointers>
+                </e-axis>
+              </e-axes>
+            </ejs-circulargauge>
+            <div class="gauge-label">Today: <strong>{{ dailyProgress }}%</strong></div>
+            <div class="small-meta">Target: {{ targetMinutesPerDay }} min/day</div>
+          </div>
+
+          <div class="weekly-box">
+            <ejs-chart [primaryXAxis]="primaryXAxis" [title]="weeklyTitle" [height]="'260px'">
+              <e-series-collection>
+                <e-series
+                  [dataSource]="weeklyData"
+                  type="Column"
+                  xName="day"
+                  yName="done"
+                  [marker]="{ dataLabel:{ visible:true, position:'Outer', font: { fontWeight: '600' } } }"
+                ></e-series>
+              </e-series-collection>
+            </ejs-chart>
+          </div>
+
+          <aside class="insight-box">
+            <h3>Insights</h3>
+            <p><strong>Best Day:</strong> {{ bestDay || '—' }}</p>
+            <p><strong>Worst Day:</strong> {{ worstDay || '—' }}</p>
+            <p><strong>Weekly Avg:</strong> {{ weeklyAverage }}%</p>
+            <hr />
+            <div class="subject-controls">
+              <label class="control-row">
+                <span>Subject:&nbsp;&nbsp;</span>
+                <select class="sync-select" [(ngModel)]="selectedSubject" (change)="updateSubjectHeatmap()">
+                  <option value="__all__">All Subjects</option>
+                  <option *ngFor="let s of subjects" [value]="s">{{ s }}</option>
+                </select>
+              </label>
+
+              <label class="control-row">
+                <span>Y-Month:&nbsp;&nbsp;</span>
+                <input class="sync-month" type="month" [(ngModel)]="selectedMonthInput" (change)="onMonthChange()" />
+              </label>
+
+
+
+              <button class="btn primary mark-btn" (click)="markAllVisibleCompleted()">Mark Visible Completed</button>
+            </div>
+          </aside>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="heatmap-row">
+          <h3>Monthly Productivity — {{ heatmapMonthLabel }}</h3>
+          <ejs-heatmap
+            [dataSource]="subjectHeatmapData"
+            [xAxis]="heatmapXAxis"
+            [yAxis]="heatmapYAxis"
+            [paletteSettings]="heatmapPalette"
+            [showTooltip]="true"
+            [height]="heatmapHeight"
+          ></ejs-heatmap>
+        </div>
+      </div>
+    </div>
 
   </div>
+
+  <ejs-dialog
+    [(visible)]="showEvaluationDialog"
+    [header]="'Daily Evaluation'"
+    [isModal]="true"
+    [width]="'350px'"
+    cssClass="evaluation-dialog-fade"
+  >
+    <div class="dialog-body">
+      <p>How much of today’s plan did you complete?</p>
+      <input type="range" [(ngModel)]="tempProgress" min="0" max="100" />
+
+      <p>{{ tempProgress }}%</p>
+
+      <p class="countdown-info">Auto closing in <strong>{{ dialogCountdown }}s</strong></p>
+
+      <div class="dialog-actions">
+        <button class="btn primary" (click)="saveDailyProgress()">Save</button>
+        <button class="btn ghost" (click)="closeDialog()">Close</button>
+      </div>
+    </div>
+  </ejs-dialog>
 </div>

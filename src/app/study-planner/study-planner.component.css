@@ -1,118 +1,486 @@
-.wrapper {
+:root{
+  --bg: #f7fafc;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --primary: #0ea5a0;
+  --accent: #3f51b5;
+  --success: #10b981;
+  --surface-shadow: 0 8px 30px rgba(16,24,40,0.06);
+  --control-border: #e6eef0;
+  --control-bg: #ffffff;
+}
+
+/* page layout */
+.wrapper{
   max-width: 1400px;
-  margin: 16px auto;
-  padding: 0 16px;
-  font-family: 'Segoe UI', sans-serif;
+  margin: 18px auto;
+  padding: 18px;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+  background: var(--bg);
+  color: #111827;
+  padding:0 18px 18px 18px;
+
 }
 
-.topbar {
-  margin-bottom: 16px;
+.topbar h1 { font-size: 26px; margin: 6px 0 18px 0; font-weight:700;display: inline-block;text-align: center; }
+
+.custom-tabs{ display:flex; gap:12px; margin-bottom: 14px; align-items:center;}
+.custom-tabs button{
+  background: transparent; border: none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; color:var(--muted);
 }
-.topbar h1 {
-  font-size: 22px;
-  margin: 0;
+.custom-tabs button.active{ background:#fff; box-shadow: var(--surface-shadow); color:var(--accent); }
+
+.sync-card{ background: var(--card); border-radius: 12px; box-shadow: var(--surface-shadow); overflow: visible; }
+
+.main-layout{ width:100%; }
+.calendar-container{ width:100%; }
+
+.card-header{ padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display:flex; align-items:center; }
+.card-header h2{ margin:0; font-size:18px; font-weight:700; }
+.card-body{ padding: 18px; }
+
+.journal-toolbar{ display:flex; justify-content:space-between; gap:12px; margin-bottom:14px; align-items:center; }
+.journal-meta{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.meta-item{ display:flex; flex-direction:column; gap:6px; }
+.meta-label{ font-size:12px; color:var(--muted); font-weight:600; }
+.meta-item input[type="date"]{ padding:8px 10px; border-radius:8px; border:1px solid var(--control-border); background:var(--control-bg); }
+.tag-list{ display:flex; gap:8px; }
+.tag{ background:#f1fbfa; border:1px solid #d5f0ec; padding:6px 10px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--primary); }
+
+.journal-textarea{ width:100%; min-height:280px; font-size:18px; line-height:1.5; padding:14px; border-radius:10px; border:1px solid var(--control-border); box-shadow: inset 0 1px 0 rgba(0,0,0,0.03); resize:vertical; color:#0f172a; }
+.journal-footer{ margin-top:10px; color:var(--muted); font-size:13px; }
+
+.todo-input{ display:flex; gap:10px; align-items:center; margin-bottom:16px; }
+.todo-input-field{ flex:1; padding:12px 14px; border-radius:10px; border:1px solid var(--control-border); font-size:16px; line-height:1.4; background:var(--control-bg); }
+.todo-list{ list-style:none; padding:0; margin:0; }
+.todo-item{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:#ffffff; border:1px solid #f1f5f9; margin-bottom:10px; }
+.task-row{ display:flex; gap:12px; align-items:center; }
+.chk{ width:18px; height:18px; accent-color: var(--primary); }
+.task-text{ font-size:16px; color:#0f172a; }
+.task-text.done{ text-decoration:line-through; color:#9ca3af; }
+
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600; border:1px solid transparent; background:#fff; color:#111827; transition:transform .06s ease; }
+.btn.primary{ background:var(--primary); color:#6903a0; border-color:transparent; box-shadow: 0 6px 18px rgba(14,165,160,0.08); }
+.btn.ghost{ background:transparent; border:1px solid var(--control-border); color:#374151; }
+.btn.secondary{ background:#f3f4f6; color:#111827; }
+
+.progress-container{ margin-top:8px; }
+.progress-row{ display:flex; gap:20px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+
+.daily-box{ flex:0 0 320px; width:320px; text-align:center; padding-top:6px; }
+.daily-box ejs-circulargauge{ display:block; margin:0 auto; }
+.gauge-label{ margin-top:10px; font-weight:600; font-size:15px; }
+.small-meta{ font-size:12px; color:var(--muted); }
+
+.weekly-box{ flex:1 1 640px; min-width:420px; height:260px; }
+
+.insight-box{ flex:0 0 280px; width:280px; padding:12px; border-radius:10px; background:#fbfdff; border:1px solid #f1f5f9; }
+.insight-box h3{ margin-top:0; margin-bottom:8px; font-size:16px; }
+.insight-box p{ margin:6px 0; color:var(--muted); font-size:14px; }
+
+.subject-controls{ display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.subject-controls .control-row {
+  display: inline!important;
+  flex-direction: row;
+  align-items: right;        /* Align text + select vertically */
+  gap: 0px !important;       /* Reduce spacing */
+  margin: 0 !important;       /* Remove extra vertical margin */
+  padding: 0 !important;
 }
 
-.main-layout {
+/* Fix the select box height & spacing */
+.subject-controls .sync-select {
+  padding: 4px 8px !important;   /* Reduced padding */
+  margin: 0 !important;          /* Remove default space */
+  height: 32px !important;       /* Uniform compact height */
+  line-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.control-row{ display:inline-block; align-items:center; justify-content:space-between; gap:0px; }
+.sync-select, .sync-month, .mark-btn, .chk-label { border-radius:8px; border:1px solid var(--control-border); background:var(--control-bg); font-size:14px;display: inline; }
+.control-row select.sync-select { min-width: 140px; }
+.control-row input.sync-month { min-width:140px; }
+.checkbox-row{ display: flex; align-items:left; gap:8px; }
+.checkbox-row input[type="checkbox"]{ width:18px; height:18px; accent-color:var(--accent); }
+.chk-label{ font-size:16px; color:black; display: contents;}
+.mark-btn{ width:100%; padding:10px 12px; border-radius:8px; }
+
+.heatmap-row{ margin-top:12px; height:260px; }
+
+.dialog-body{ padding:10px; }
+.dialog-actions{ display:flex; gap:10px; margin-top:12px; }
+
+@media (max-width: 1100px){
+  .weekly-box{ min-width:320px; }
+  .insight-box{ flex: 0 0 240px; width:240px; }
+}
+@media (max-width: 900px){
+  .progress-row{ flex-direction:column; }
+  .daily-box{ order:1; width:100%; flex:0 0 auto; }
+  .weekly-box{ order:2; width:100%; min-width:0; }
+  .insight-box{ order:3; width:100%; }
+  .journal-textarea{ min-height:200px; font-size:16px; }
+  .todo-input-field{ font-size:15px; padding:10px 12px; }
+}
+/* ---------- Tab active underline (purple) ---------- */
+.custom-tabs {
   display: flex;
-  gap: 20px;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 8px 4px;
+  /* keep transparent background or card-style if you prefer */
 }
-
-/* Left: calendar */
-.calendar-container {
-  flex: 3;
-}
-
-/* Right: side panel */
-.side-panel {
-  flex: 1;
-}
-
-/* Card look */
-.card {
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.card h3 {
-  margin-top: 0;
-  margin-bottom: 12px;
-  font-size: 18px;
-  color: #333;
-}
-
-/* To-do */
-.todo-input {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.todo-input input {
-  flex: 1;
-  padding: 6px;
+.custom-tabs button {
+  border: none;
+  background: transparent;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 700;
   border-radius: 6px;
-  border: 1px solid #ccc;
+  color: #111827;
+  position: relative;
+  transition: color .12s ease, transform .06s ease;
+}
+
+/* Purple line at bottom for active tab — visible and slightly raised */
+.custom-tabs button.active {
+  color: #4c1d95; /* dark purple text on active */
+}
+.custom-tabs button.active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -6px;              /* small gap so line sits under text box */
+  height: 4px;              /* thickness of the indicator */
+  border-radius: 8px;
+  background: linear-gradient(90deg,#7c3aed,#4c1d95); /* purple gradient */
+  box-shadow: 0 6px 18px rgba(124,58,237,0.12);
+  transform-origin: center;
+}
+
+/* subtle hover */
+.custom-tabs button:hover { transform: translateY(-1px); }
+
+/* ---------- Journal + To-Do improvements ---------- */
+/* increase input and text sizes so entered text is large and readable */
+.alt-container textarea,
+.todo-input input,
+.custom-text-input {
+  font-size: 16px;        /* bigger text */
+  line-height: 1.45;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Journal textarea sizing & padding */
+.alt-container textarea {
+  min-height: 220px;
+  padding: 16px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid #e6eef0;
+  background: linear-gradient(180deg,#fff,#fbfeff);
+  box-shadow: 0 6px 20px rgba(12, 17, 23, 0.04);
+  resize: vertical;
+}
+
+/* To-do input & list */
+.todo-input input {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e6eef0;
+  background: white;
 }
 .todo-input button {
-  padding: 6px 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
   border: none;
-  border-radius: 6px;
-  background: #3f51b5;
-  color: white;
+  background: linear-gradient(90deg,#ffffff,#ffffff);
+  color: #6903a0;
+  font-weight: 700;
   cursor: pointer;
 }
-.todo-input button:hover {
-  background: #2c3e9c;
+
+/* To-do list items spacing */
+ul.todo-list { list-style:none; padding:0; margin:0; }
+ul.todo-list li {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 12px; border-radius:10px;
+  border:1px solid #f1f5f9; margin-bottom:10px;
+  background: #fff;
+}
+.todo-checkbox { width:18px; height:18px; margin-right:12px; }
+
+/* empty-state text */
+.empty-note { color:#6b7280; font-size:14px; }
+
+/* mobile/responsive */
+@media (max-width:900px) {
+  .custom-tabs { gap:8px; overflow:auto; padding-bottom: 18px; }
+  .custom-tabs button::after { bottom:-8px; height:3px; }
+  .alt-container textarea { min-height: 180px; }
+  .progress-row { flex-direction: column; gap: 18px; }
+}
+/* ---------- PROGRESS DASHBOARD OPTIMIZED LAYOUT ---------- */
+
+.progress-row {
+  display:flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;                 /* Reduced overall spacing */
+  flex-wrap: nowrap;         /* Prevent wrapping to keep all 3 elements in one row */
 }
 
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* ----- Circular Gauge Box ----- */
+.daily-box {
+  flex: 0 0 280px;           /* Smaller width for better balance */
+  max-width: 260px;
+  text-align: center;
+  padding-top: 6px;
 }
-li {
+
+/* ----- WEEKLY BAR CHART ----- */
+.weekly-box {
+  display: block;                  /* Chart now takes only remaining space */
+  min-width: 300px;
+  max-width: 550px;          /* Prevents the bar chart from stretching too wide */
+  height: 270px !important;  /* Reduced height */
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
 }
-li span.done {
-  text-decoration: line-through;
-  color: #888;
+
+/* Force the chart to use full width cleanly */
+.weekly-box ejs-chart {
+  width: 100% !important;
+  height: 100% !important;
 }
-li button.remove {
-  background: transparent;
-  border: none;
-  color: red;
-  cursor: pointer;
+
+/* ----- INSIGHT (Daily Evaluation) BOX ----- */
+.insight-box {
+  flex: 0 0 260px;           /* Set exact width */
+  max-width: 450px;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #a5bed8;
+  height: auto;
 }
-.quick-actions {
+
+/* ---------- MOBILE OPTIMIZATION ---------- */
+@media (max-width: 900px) {
+  .progress-row {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .daily-box,
+  .weekly-box,
+  .insight-box {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .weekly-box {
+    height: 260px !important;
+  }
+  /* Fade-in animation for the evaluation dialog */
+.evaluation-dialog-fade {
+  animation: fadeInDialog 0.5s ease-out;
+}
+
+@keyframes fadeInDialog {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* ---------- Custom Editor Styling ---------- */
+
+.custom-editor {
   display: flex;
-  gap: 12px;   /* 👈 adds space between buttons */
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 10px;
 }
 
-.quick-actions button {
-  border: none;
-  padding: 8px 14px;
+/* Label styles */
+.editor-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+/* Input + Textarea styling */
+.editor-input,
+.editor-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
   border-radius: 8px;
-  cursor: pointer;
-  color: white;
-  font-weight: 500;
-  transition: transform 0.2s ease;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  outline: none;
+  transition: border-color .2s ease;
 }
 
-.quick-actions button:hover {
-  transform: scale(1.05);
+.editor-input:focus,
+.editor-textarea:focus {
+  border-color: #4c1d95; /* purple */
 }
 
-/* Match event colors */
-.quick-actions button:nth-child(1) { background: #4caf50; }  /* Revision */
-.quick-actions button:nth-child(2) { background: #795548; }  /* SE&T */
-.quick-actions button:nth-child(3) { background: #009688; }  /* OS */
-
-.side-panel section {
-  margin-bottom: 20px;   /* 👈 space between Journal and To-Do */
+/* Description box */
+.editor-textarea {
+  min-height: 80px;
+  resize: vertical;
 }
+
+/* Row for Start / End time */
+.editor-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.editor-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Completed checkbox row */
+.editor-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.editor-checkbox-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #10b981; /* green accent */
+}
+
+/* Improve the spacing inside the Syncfusion dialog body */
+.e-dialog .e-dlg-content {
+  padding: 0 !important;
+}
+/* Place at bottom of your CSS file */
+
+#completed-field {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* --- Motivational Quote Box Styles --- */
+
+.quote-box {
+  width: 280px;
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  border-left: 6px solid var(--accent);
+  position: fixed;
+  right: 24px;
+  top: 140px;
+  z-index: 20;
+}
+
+.quote-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.45;
+  min-height: 60px;
+}
+
+.quote-author {
+  margin-top: 10px;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Fade animation */
+.fade-quote {
+  animation: fadeInOut 3s ease-in-out forwards;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(10px); }
+  20% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ---------------- HEADER FIX ---------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;   /* Put elements closer together */
+  gap: 20px;                      /* Small gap instead of full space-between */
+  flex-wrap: nowrap;              /* Prevent moving to next line */
+}
+
+
+.topbar h1 {
+  margin: 0;
+  white-space: nowrap;
+  flex-grow: 0;     /* Prevents it from taking huge width */
+}
+
+
+/* Quote box stays on right side */
+.quote-box {
+  width: 280px;
+  position: fixed;
+  top: 20px;        /* distance from top of window */
+  right: 20px;      /* distance from right edge of window */
+  z-index: 999;
+align-items: center;
+  background: #ffffff;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border-left: 6px solid var(--accent);
+  box-shadow: var(--surface-shadow);
+}
+
+.quote-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.quote-author {
+  margin-top: 6px;
+  text-align: right;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+}
+

@@ -20,11 +20,14 @@
     "@angular/router": "^18.2.0",
     "@syncfusion/ej2-angular-buttons": "^30.2.4",
     "@syncfusion/ej2-angular-calendars": "^30.2.4",
+    "@syncfusion/ej2-angular-charts": "^31.2.18",
+    "@syncfusion/ej2-angular-circulargauge": "^31.2.12",
     "@syncfusion/ej2-angular-dropdowns": "^30.2.5",
+    "@syncfusion/ej2-angular-heatmap": "^31.2.12",
     "@syncfusion/ej2-angular-inputs": "^30.2.4",
-    "@syncfusion/ej2-angular-popups": "^30.2.4",
-    "@syncfusion/ej2-angular-schedule": "^30.2.4",
-    "@syncfusion/ej2-base": "^30.2.4",
+    "@syncfusion/ej2-angular-popups": "^31.2.12",
+    "@syncfusion/ej2-angular-schedule": "^31.2.15",
+    "@syncfusion/ej2-base": "31.2.18",
     "@syncfusion/ej2-data": "^30.2.4",
     "@syncfusion/ej2-navigations": "^30.2.5",
     "rxjs": "~7.8.0",
@@ -43,5 +46,8 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.5.2"
+  },
+  "overrides": {
+    "@syncfusion/ej2-base": "31.2.18"
   }
 }
